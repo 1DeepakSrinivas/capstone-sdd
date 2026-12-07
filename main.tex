@@ -123,25 +123,54 @@ Programming tasks and test cases shall conform to the format of this document an
 \section{Introduction}
 
 \subsection{Purpose}
-The purpose of this Software Design Document (SDD) is to provide a comprehensive description of the Student Management System (SMS) that will be developed as part of an undergraduate senior design course known as `Capstone1'. This document outlines the system's architecture, design, and implementation details, ensuring that all stakeholders have a clear understanding of the system's functionality and design.
+This Software Design Document (SDD) describes how the Mobile Tutoring Check-In System will be built to meet the requirements in the Team 4 SRS. The SRS defines what the system must do; this document defines how it will be done. Where the two disagree, the SRS governs.
+It is written for the development team, testers, course reviewers, and future maintainers, and follows the structure set out in IEEE Std 1016-2009 [2].
 
 \subsection{Scope}
-The Student Management System is designed to facilitate the management of student information, including enrollment, grades, attendance, and course management. The system will be used by administrators, faculty, and students, providing a user-friendly interface for each role. The scope of this project includes the design, development, testing, and deployment of the SMS.
+The Mobile Tutoring Check-In System records attendance at university tutoring sessions. A tutor opens a session, the system issues a signed QR code that rotates periodically, and a student scans it to check in. Unlike existing tools, a check-in succeeds with no network connection: the app verifies the code locally, queues the record on-device, and syncs it once connectivity returns, with no duplicates or lost records.
+The system has four parts: a Kotlin Multiplatform mobile app for Android and iOS [7], a React web dashboard for instructors and administrators [8], a TypeScript and Express backend API hosted on AWS [9][11], and a PostgreSQL database [10]. All users sign in through the university's SSO. Trusted operations, like QR signing, attendance acceptance, and role resolution, run only on the server, so no client can grant itself attendance or extra access.
+In scope: role-based SSO login for students, tutors, instructors, and administrators; tutor session creation with signed, rotating QR codes; offline check-in with automatic sync; near-real-time attendance and a live roster; student scheduling with session notes; push and email reminders; an admin dashboard with analytics and CSV/PDF export; encryption in transit and at rest, handled consistently with FERPA [12].
+Out of scope: LMS and gradebook integration, payments and tutor payroll, hosting video tutoring sessions, geofencing or biometric verification, kiosk hardware, native tablet and desktop apps, and deployment for institutions other than the host university. Several of these are revisited in Section 9.
 
 \subsection{Definitions, Acronyms, and Abbreviations}
 \begin{itemize}
-  \item \textbf{SMS}: Student Management System
-  \item \textbf{UI}: User Interface
-  \item \textbf{DBMS}: Database Management System
-  \item \textbf{API}: Application Programming Interface
-  \item \textbf{CRUD}: Create, Read, Update, Delete
+  \item \textbf{Api}: Application Programming Interface. The HTTP contract through which all clients read and write system data.
+  \item \textbf{Check-in window}: The period around a session's start during which a scan is accepted as attendance.
+  \item \textbf{FERPA}: Family Educational Rights and Privacy Act. U.S. law governing the privacy of student education records [12].
+  \item \textbf{HMAC}: Hash-based Message Authentication Code. A keyed hash proving a message came from a holder of the shared secret and was not altered [4].
+  \item \textbf{IdP}: Identity Provider. The institutional SSO service that authenticates users and asserts their role.
+  \item \textbf{JWT}: JSON Web Token. The signed token carrying a user's session and role claims [5].
+  \item \textbf{KMP}: Kotlin Multiplatform. Framework used to share logic across the Android and iOS clients [7].
+  \item \textbf{Offline queue}: The encrypted on-device store holding check-ins created without connectivity, pending sync.
+  \item \textbf{QR Code}: Quick Response code. The matrix symbology scanned to check in, specified in ISO/IEC 18004:2024 [3].
+  \item \textbf{RBAC}: Role-Based Access Control. Permissions granted by assigned role rather than per user.
+  \item \textbf{Replay attack}: Reuse of a previously valid QR code to obtain attendance fraudulently.
+  \item \textbf{Rotation}: Periodic reissue of a session's QR code with a new expiry, so a screenshot stops working.
+  \item \textbf{Session}: A single scheduled tutoring appointment; the unit attendance attaches to.
+  \item \textbf{Signing key}: The server secret used to sign and verify QR codes, cached on-device to allow offline checks.
+  \item \textbf{SRS}: Software Requirements Specification. The Team 4 requirements document this design satisfies [1].
+  \item \textbf{SSO}: Single Sign-On. Authentication through institutional credentials rather than app-specific accounts.
+  \item \textbf{Sync reconciliation}: The server process that accepts queued offline check-ins and commits each exactly once.
+  \item \textbf{TLS}: Transport Layer Security. Encryption protecting all traffic between clients and the backend.
+
 \end{itemize}
 
 \subsection{References}
 \begin{itemize}
-  \item IEEE Std 830-1998, IEEE Recommended Practice for Software Requirements Specifications
-  \item UML Distilled: A Brief Guide to the Standard Object Modeling Language by Martin Fowler
-  \item Design Patterns: Elements of Reusable Object-Oriented Software by Erich Gamma et al.
+  \item 1. Team 4, Software Requirements Specification: Mobile App Check-In System, Georgia State University, Fall 2026.
+  \item 2. IEEE Std 1016-2009, IEEE Standard for Information Technology — Systems Design — Software Design Descriptions, IEEE, 2009. standards.ieee.org/ieee/1016/4502
+  \item 3. ISO/IEC 18004:2024, QR code bar code symbology specification, 4th ed., ISO/IEC, 2024. iso.org/standard/83389.html
+  \item 4. H. Krawczyk, M. Bellare, R. Canetti, HMAC: Keyed-Hashing for Message Authentication, RFC 2104, IETF, 1997. rfc-editor.org/rfc/rfc2104
+  \item 5.  M. Jones, J. Bradley, N. Sakimura, JSON Web Token (JWT), RFC 7519, IETF, 2015. rfc-editor.org/rfc/rfc7519
+  \item 6.  D. Hardt, Ed., The OAuth 2.0 Authorization Framework, RFC 6749, IETF, 2012. rfc-editor.org/rfc/rfc6749
+  \item 7.  JetBrains, Kotlin Multiplatform Documentation. kotlinlang.org/docs/multiplatform.html
+  \item 8.  Meta Open Source, React Documentation. react.dev
+  \item 9.  OpenJS Foundation, Express Documentation. expressjs.com
+  \item 10.  PostgreSQL Global Development Group, PostgreSQL Documentation. postgresql.org/docs/current
+  \item 11.  Amazon Web Services, AWS Lambda Developer Guide. docs.aws.amazon.com/lambda
+  \item 12.  Family Educational Rights and Privacy Act, 20 U.S.C. § 1232g; 34 C.F.R. Part 99. ecfr.gov/current/title-34/part-99
+  \item 13.  OWASP Foundation, Mobile Application Security Verification Standard (MASVS). mas.owasp.org/MASVS
+  
 \end{itemize}
 
 \subsection{Overview}
@@ -922,8 +951,11 @@ Training materials will be updated as new features are introduced, or existing f
 % =====================================================================
 \section{Future Enhancements}
 \begin{itemize}
-  \item Implement mobile app support for easier access.
-  \item Add features for advanced reporting and analytics.
+  \item LMS integration (Canvas, icollege) so attendance reaches participation grades without re-entry. Attendance is already exposed through versioned API endpoints, so an LTI adapter can be added as another consumer.
+  \item Campus scheduling and room-inventory integration, to validate session locations at creation time.
+  \item Bluetooth beacon or coarse geofence proximity checks, so a code forwarded to an absent student is harder to use. Any such check must verify on-device and fail open, so it would be recorded as a confidence flag rather than a hard gate.
+  \item Attendance summaries emailed to instructors on a schedule, reusing the existing notification pipeline.
+  \item A reduced-scope mobile client for instructors and administrators.
 \end{itemize}
 
 % =====================================================================
@@ -932,6 +964,23 @@ Training materials will be updated as new features are introduced, or existing f
 \section{Appendices}
 \begin{itemize}
   \item Appendix A: Glossary of Terms
+
+Attendance record. The server-side fact that a student was present at a session. It stores the time of the scan, not the time the server received it, and is the basis of all reporting. Once committed it is a student education record under FERPA [12].
+Check-in. The act of registering presence: the student scans the session's QR code and the app validates it. The record is created on the device and confirmed by the server afterward, which is what allows it to happen offline.
+Check-in window. The time range around a session's start during which a scan counts. It stops a student checking in hours early or long after the session ended, and is enforced by the expiry encoded in the QR code.
+Dynamic QR code. A code whose contents change during a session, rather than a printed code reused all term. A static code can be photographed once and shared; a dynamic one cannot.
+HMAC signature. A keyed hash over the QR contents, computed with a secret shared between server and app [4]. Only a holder of the key can produce a valid signature, so the app can confirm the code is genuine using nothing but the key and the code — no network call.
+Offline check-in. A check-in made with no usable connection. The app verifies the signature against its cached key, writes the record to the offline queue, and shows the student a confirmed state. The server learns of it later.
+Offline queue. The encrypted on-device store of check-ins not yet accepted by the server. Records survive app restarts and reboots and are cleared only on acknowledgment. Zero loss from this queue is a stated requirement.
+Replay attack. Gaining attendance by reusing a code captured earlier, typically a forwarded screenshot. The defense is time: every code carries an expiry and rotates while the session is open.
+Role. What a user is permitted to do. The system defines student, tutor, instructor, and administrator; only administrators hold root access. Roles are checked on the server against the user's token, never against a claim from the client.
+Rotation. Reissuing a session's QR code with a fresh expiry while the session stays open. This is what makes a screenshot worthless, with no action required from the tutor.
+Session. One scheduled tutoring appointment, defined by tutor, subject, time, and location. QR codes belong to a session and attendance records attach to it. A student may add a note on what they want to cover.
+Signing key. The server secret used to sign and verify QR codes. The app caches it ahead of time, which is what permits offline verification. Keys expire and are rotated; an app with an expired key must reach the server before it can validate new codes.
+Sync reconciliation. The server process that accepts queued offline check-ins, discards ones already committed, and commits each distinct check-in exactly once. It is why a device that syncs twice does not produce two attendance records.
+Tutee. A student receiving tutoring. Used interchangeably with student; student is preferred in user-facing text.
+Walk-in session. A session attended without an appointment. Supported insofar as a tutor can open a session and a student can scan it; dedicated walk-in queueing is not in this release.
+
   \item Appendix B: User Interface Mock ups
         
 
