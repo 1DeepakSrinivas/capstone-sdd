@@ -937,6 +937,983 @@ Training materials will be updated as new features are introduced, or existing f
 
 
             \centering
+            \includegraphics[width=0.5\linewidth]{images/student1.PNG}
+
+        \end{figure}
+Current UI iteration for the student view where students can scan the current QR code from the professor/tutor or enter a backup code 
+
+
+
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/classstudent.PNG}
+
+Current UI iteration for the booking a tutor screen where students can pick the course that they are needing help with, they can choose a specified time or select a drop-in option, write any notes with any specifics with which they need help and select if they want either a group session or a solo section
+
+
+
+
+\centering
+    \includegraphics[width=0.5\linewidth]{figures/teacher1.PNG}
+
+Current UI iteration for the default teacher view that contains the QR code for students to scan along with the class backup code and an option to end the current tutoring session
+
+
+
+\centering
+    \includegraphics[width=0.5\linewidth]{figures/student2.PNG}
+
+    Current UI iteration of the roster screen only visible to the admins where they can see students that are applying to the session, ones that are confirmed for the session, and the ones that are currently synced with the server for attendance
+
+
+
+
+  \item Appendix C: Database Schema Diagrams
+
+
+
+    
+This Software Design Document serves as a comprehensive guide for the development of the Student Management System, detailing every aspect from requirements to deployment and maintenance. It is intended to ensure that all stakeholders are aligned and that the development team has a clear road map to build the system.
+
+\end{document}
+% =====================================================================
+%  CSc4351 Capstone 1, Software Design Document, Team 4
+%  Smart Check-in & Attendance Platform
+%
+%  LaTeX version of the team's shared SDD (Team-4-SDD.pdf, 12/06/2026),
+%  laid out loosely after the course's Capstone 1 SDD template (FA26):
+%  numbered sections 1 to 10, numbered subsections, Table of Contents.
+%  Uses the default LaTeX fonts (Latin Modern). Run twice so the Table
+%  of Contents fills in. Figure 1 is figures/fig1-static-architecture.pdf.
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,backgrounds}
+
+% Database schema tables: \dbtable{node id}{title}{x}{y}{rows}
+% Each row becomes its own node (id-1, id-2, ...) so links can start at a column.
+\newcommand{\dbtable}[5]{%
+  \node[hdr] (#1-0) at (#3,#4) {#2};
+  \foreach \r [count=\i from 1] in {#5} {%
+    \pgfmathtruncatemacro{\j}{\i-1}%
+    \node[row] (#1-\i) at (#1-\j.south) {\r};
+  }%
+}
+\usepackage[hidelinks]{hyperref}
+
+% Body text: block paragraphs with space between them, like Word's Body Text
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Headings numbered as in the course template:
+% "1. Introduction", "1.1 Purpose", and "1. Presentation Layer:" one level down
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\renewcommand{\thesubsubsection}{\arabic{subsubsection}}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{6pt}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{2pt}
+
+% Lists
+\setlist{itemsep=2pt,topsep=2pt}
+\newlist{details}{itemize}{1}
+\setlist[details]{label=$\circ$,leftmargin=2.2em,itemsep=1pt,topsep=2pt}
+\newlist{columns}{enumerate}{1}
+\setlist[columns]{label=\arabic*.,leftmargin=2.6em,itemsep=0pt,topsep=1pt}
+
+\captionsetup{font={small,it},labelsep=colon}
+
+\begin{document}
+
+% =====================================================================
+%  Title page
+% =====================================================================
+\begin{titlepage}
+\begin{flushright}
+CSc4351 Capstone 1\\
+Software Design Document\\
+Fall 2026
+\end{flushright}
+
+\vspace{1.2in}
+
+\textit{Team 4}
+
+\vspace{12pt}
+
+{\Large\bfseries Smart Check-in \& Attendance Platform\par}
+
+\vspace{0.9in}
+
+Team Members:
+\begin{itemize}
+  \item \textit{Alexa Veloz}
+  \item \textit{Deepak Govindarajan}
+  \item \textit{Dennis Golenkov}
+  \item \textit{Trajuan Smith}
+  \item \textit{Ryan Semancik}
+\end{itemize}
+Date: (12/06/2026)
+
+\vspace{0.6in}
+\newpage 
+
+
+Note this page is for instructions and shall be deleted in final version.
+
+This template is a mock-up project for a student management system. You will need to replace the contents with your specifics relating to your team's project.
+
+The title page is important to replace instructional text in and including the parenthesis with specified content.
+
+Ensure the TOC is updated before submission of final document. Shall be in PDF format with updated TOC pages before conversion and being submitted.
+
+Be aware that TOC items are formatted as Heading2 and the support text should be `Body Text'. If you use a document created by a system other than MS Word (Sharable through MS Teams), the formatting must be manipulated to produce a similar MS Word styled document with TOC functionality. Points take off if not in this format presented in the SDD.
+
+Any directions or comments in this template shall be deleted in final version or deduction of points will be done.
+
+UML diagrams shall be readable and not small in appearances such that when zoom into, it become unreadable and pixelated.
+
+Programming tasks and test cases shall conform to the format of this document and not independently formatted or stylized with boxes and tables
+\end{titlepage}
+
+% =====================================================================
+%  Table of Contents
+% =====================================================================
+\tableofcontents
+\newpage
+
+% =====================================================================
+%  1. Introduction
+% =====================================================================
+\section{Introduction}
+
+\subsection{Purpose}
+The purpose of this Software Design Document (SDD) is to provide a comprehensive description of the Student Management System (SMS) that will be developed as part of an undergraduate senior design course known as `Capstone1'. This document outlines the system's architecture, design, and implementation details, ensuring that all stakeholders have a clear understanding of the system's functionality and design.
+
+\subsection{Scope}
+The Student Management System is designed to facilitate the management of student information, including enrollment, grades, attendance, and course management. The system will be used by administrators, faculty, and students, providing a user-friendly interface for each role. The scope of this project includes the design, development, testing, and deployment of the SMS.
+
+\subsection{Definitions, Acronyms, and Abbreviations}
+\begin{itemize}
+  \item \textbf{SMS}: Student Management System
+  \item \textbf{UI}: User Interface
+  \item \textbf{DBMS}: Database Management System
+  \item \textbf{API}: Application Programming Interface
+  \item \textbf{CRUD}: Create, Read, Update, Delete
+\end{itemize}
+
+\subsection{References}
+\begin{itemize}
+  \item IEEE Std 830-1998, IEEE Recommended Practice for Software Requirements Specifications
+  \item UML Distilled: A Brief Guide to the Standard Object Modeling Language by Martin Fowler
+  \item Design Patterns: Elements of Reusable Object-Oriented Software by Erich Gamma et al.
+\end{itemize}
+
+\subsection{Overview}
+This Software Design Document provides a detailed overview of the Smart Check-in \& Attendance Platform, outlining its architecture, functional and non-functional requirements, system design, implementation, testing, and deployment plans.
+
+The document describes how the system's mobile application, web interface, backend services, and database interact to support dynamic QR code generation, offline check-ins, attendance synchronization, tutoring session scheduling, and administrative management. It also outlines the interactions between students, tutors, instructors, and administrators through the system's Use cases and business logic components.
+
+The remaining sections detail the development tools and technologies, testing strategies, deployment procedures, user training, and potential future enhancements. Supporting diagrams, user interface mockups, and database schemas are included to provide a clearer understanding of the proposed system. Together, these sections serve as a technical guide for the development team and ensure that stakeholders have a consistent understanding of the system's design and intended functionality.
+
+% =====================================================================
+%  2. System Overview
+% =====================================================================
+\section{System Overview}
+
+\subsection{System Architecture}
+The Tutoring Check-in System will use a layered architecture with one backend that serves every client. The SRS calls for an API-driven platform with the backend acting as a single monolith, so that as little as possible is trusted on the client. The design keeps that shape and consists of:
+
+\subsubsection{Presentation Layer:}
+Two client apps. The mobile app, for Android and iOS, will be used by students to book tutors and check in, and by tutors and instructors to show the QR code and review the live roster. The web app will be used by administrators for users and roles, roster imports, reports, exports and the audit log, and by instructors, including to show the class QR code on a projector
+
+\subsubsection{Business Logic Layer:}
+A single backend that runs as the API and as a background worker on AWS. The API will handle sign-in, sessions and QR batches, check-in sync, bookings, rosters and reports, and will check every request for role and data ownership. The worker will send notifications, process roster imports and build exports. The private QR signing key will be kept in a key store on the server side and used only when the backend signs a batch of codes
+
+\subsubsection{Data Access Layer:}
+A PostgreSQL database on Amazon RDS, reached through a connection pooler, holds accounts, sessions, bookings, check-ins, rosters and the audit log. Amazon S3 holds uploaded roster files and generated exports. Only the backend reads and writes these stores; the apps never connect to the database directly
+
+\subsubsection{External Services:}
+GSU CampusID single sign-on with Duo for every login, the university roster system if roster sync is possible, Firebase Cloud Messaging for push notifications to Android and iOS, and a generic email service for booking messages and reminders
+
+The key design decision is that the phone verifies a signed QR code on its own and saves the check-in locally, so check-in works with no signal; the server checks the record again when it arrives. Figure 1 shows the layers.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1-static-architecture.pdf}
+\caption{Static System Architecture of the Tutoring Check-in System}
+\label{fig:static}
+\end{figure}
+
+% =====================================================================
+%  3. Functional Requirements
+% =====================================================================
+\section{Functional Requirements}
+
+\subsection{Use Case Diagram}
+The following use case diagram illustrates the interactions between users and the Student Mgmt.\ System:
+
+\subsection{Use Cases}
+
+\subsubsection{User Authentication}
+\begin{details}
+  \item \textbf{Actor}: Student, Tutor, Instructor, Administrator
+  \item \textbf{Description}: Users sign in using their existing GSU credentials through the university's Single Sign-On (SSO) service. The system authenticates the user and provides access to features based on their assigned role.
+  \item \textbf{Preconditions}: The user must have valid GSU credentials, an assigned role, and an internet connection for initial authentication.
+  \item \textbf{Postconditions}: The user is authenticated and redirected to the appropriate role-based interface.
+\end{details}
+
+\subsubsection{Student Check-In}
+\begin{details}
+  \item \textbf{Actor}: Student
+  \item \textbf{Description}: The student scans a QR code displayed by a tutor or instructor to record attendance for an active session. The application verifies the authenticity and validity of the QR code locally and captures the student's GPS location as an additional attendance verification measure. If the student's location does not match the expected session location, the attendance record is flagged for manual review, along with the reason for the flag. If QR scanning is unavailable, the student may enter a backup code. When an internet connection is unavailable, the check-in record is stored securely on the device and automatically synchronized once connectivity is restored.
+  \item \textbf{Preconditions}: The student must be authenticated, the session must be active, and the student must have access to a valid QR code or backup code. Offline QR verification requires previously provisioned verification data.
+  \item \textbf{Postconditions}: The check-in is recorded locally and submitted to the server when connectivity is available. Attendance records that fail location verification are marked as Pending Review, while successfully validated records are made available to authorized users.
+\end{details}
+
+\subsubsection{Book a Tutoring Session}
+\begin{details}
+  \item \textbf{Actor}: Student
+  \item \textbf{Description}: The student selects a course, views available for tutors and time slots, and requests an individual or group tutoring session. The student may include a note describing the topics they need assistance with. For group sessions, the student can share an invitation link with classmates.
+  \item \textbf{Preconditions}: The student must be authenticated, have an internet connection, and have access to available tutoring schedules.
+  \item \textbf{Postconditions}: The tutoring request is recorded in the system, and the relevant session information becomes available to the student and tutor.
+\end{details}
+
+\subsubsection{Create and Run a Session}
+\begin{details}
+  \item \textbf{Actor}: Tutor, Instructor
+  \item \textbf{Description}: Tutors and instructors can view their assigned and scheduled sessions, including relevant session details, before creating or opening a session. The system generates a unique QR code for students to scan. By default, the QR code automatically rotates every 30--60 seconds to reduce unauthorized reuse. Authorized users may disable QR code rotation through the application settings, allowing a static QR code to be used in presentation slides or other instructional materials. A backup code is also provided for students who cannot scan the QR code. During the session, the tutor or instructor can monitor attendance through the live roster and end the session when it is completed.
+  \item \textbf{Preconditions}: The tutor or instructor must be authenticated and have the appropriate permissions to manage the session.
+  \item \textbf{Postconditions}: Attendance records are associated with the corresponding session. Once the session ends, new check-ins are no longer accepted, while previously captured offline check-ins remain eligible for synchronization and validation.
+\end{details}
+
+\subsubsection{Review Flagged Attendance Records}
+\begin{details}
+  \item \textbf{Actor}: Tutor, Instructor
+  \item \textbf{Description}: The tutor or instructor reviews attendance records that have been flagged by the system for manual verification. The system displays the reason for each flag, such as a discrepancy between the student's recorded GPS location and the expected session location. The tutor or instructor can review the available attendance information and either confirm or reject the check-in.
+  \item \textbf{Preconditions}: The tutor or instructor must be authenticated, have permission to manage the corresponding session, and have at least one attendance record pending review.
+  \item \textbf{Postconditions}: The attendance record is updated to either Confirmed or Rejected, and the updated status is stored in the system.
+\end{details}
+
+\subsubsection{View and Manage Attendance Rosters}
+\begin{details}
+  \item \textbf{Actor}: Tutor, Instructor, Administrator
+  \item \textbf{Description}: Tutors and instructors view live attendance rosters for their assigned sessions and courses. The roster displays student attendance and associated check-in statuses. Administrators can manage class rosters, import student enrollment information, and review imported records before applying changes.
+  \item \textbf{Preconditions}: The user must be authenticated and have the appropriate permissions to access or manage the selected roster.
+  \item \textbf{Postconditions}: The latest available attendance information is displayed, and any authorized roster modifications are saved in the system.
+\end{details}
+
+\subsubsection{View and Export Attendance Reports}
+\begin{details}
+  \item \textbf{Actor}: Administrator
+  \item \textbf{Description}: The administrator accesses the web dashboard to view attendance records and analytics. Reports can be filtered by criteria such as date, tutor, and subject. The administrator can export attendance information in CSV or PDF format for institutional reporting and record-keeping.
+  \item \textbf{Preconditions}: The administrator must be authenticated, have reporting permissions, and have access to the relevant attendance data.
+  \item \textbf{Postconditions}: The requested attendance report is displayed or exported in the selected file format.
+\end{details}
+
+\subsubsection{Receive and Configure Notifications}
+\begin{details}
+  \item \textbf{Actor}: Student, Tutor
+  \item \textbf{Description}: Students and tutors receive push notifications and email reminders regarding upcoming tutoring sessions, session details, and check-in availability. Users can configure or disable notifications according to their preferences.
+  \item \textbf{Preconditions}: The user must have an authenticated account, and the appropriate notification permissions and preferences must be enabled for the selected notification channel.
+  \item \textbf{Postconditions}: Relevant reminders are delivered to the user, and any changes to notification preferences are saved in the system.
+\end{details}
+
+\subsubsection{Manage Users and Roles}
+\begin{details}
+  \item \textbf{Actor}: Administrator
+  \item \textbf{Description}: The administrator manages user accounts, assigns appropriate roles and permissions, and onboards students, tutors, and instructors through the administrative dashboard.
+  \item \textbf{Preconditions}: The administrator must be authenticated and have the appropriate user management permissions.
+  \item \textbf{Postconditions}: User account information, assigned roles, and permissions are updated and stored in the system.
+\end{details}
+
+\subsubsection{View Audit Logs}
+\begin{details}
+  \item \textbf{Actor}: Administrator
+  \item \textbf{Description}: The administrator accesses audit logs through the web dashboard to review recorded system activities, administrative actions, and changes to attendance records.
+  \item \textbf{Preconditions}: The administrator must be authenticated and have permission to access audit logs.
+  \item \textbf{Postconditions}: The requested audit information is displayed for administrative review and accountability.
+\end{details}
+
+\subsubsection{Configure QR Code Rotation}
+\begin{details}
+  \item \textbf{Actor}: Tutor, Instructor, Administrator
+  \item \textbf{Description}: Authorized users can enable or disable automatic QR code rotation through the application settings. When rotation is enabled, QR codes refresh periodically to reduce unauthorized reuse. When rotation is disabled, the QR code remains static, allowing it to be incorporated into presentation slides or other instructional materials. Other attendance verification measures remain applicable regardless of the rotation setting.
+  \item \textbf{Preconditions}: The user must be authenticated and have the appropriate permissions to modify QR code rotation settings.
+  \item \textbf{Postconditions}: The selected QR code rotation preference is saved and applied according to the user's authorized scope.
+\end{details}
+
+% =====================================================================
+%  4. Non-Functional Requirements
+% =====================================================================
+\section{Non-Functional Requirements}
+
+\subsection{Performance Requirements}
+\begin{itemize}
+  \item A check-in shall complete on the student's phone in under one second, with or without a network connection (SRS NFR-1).
+  \item Attendance shall appear on the tutor's or instructor's live roster shortly after a check-in syncs (SRS FR-4). The roster screen shall request changes every 5 seconds, and the server shall answer ``not modified'' or return only the changes.
+  \item The system shall be planned for at least 5000 registered users. Planning loads, to be confirmed (open item O7): about 85 check-ins per second at peak, 60 roster requests per second, and up to 5,000 devices syncing at once after an outage.
+  \item The architecture shall scale horizontally to support institutional growth (SRS NFR-4).
+  \item No check-in shall be lost or duplicated (SRS NFR-1). Sync shall be safe to repeat, queued records shall be retried with a random delay, and failed background jobs shall go to a dead letter queue.
+  \item Report exports shall be built in the background, so they do not slow down requests from the apps.
+\end{itemize}
+
+\subsection{Security Requirements}
+\begin{itemize}
+  \item Users shall sign in only through GSU CampusID single sign-on with Duo. The mobile app shall open the login in the phone's system browser, so the app never sees the password, and the system shall store no passwords.
+  \item After sign-in, the API shall issue its own short-lived access token and a refresh token that is replaced each time it is used.
+  \item Every request shall be checked for role and data ownership. Instructors see only their courses, tutors only their sessions, and only administrators have full access.
+  \item QR payloads shall be signed with Ed25519 and shall rotate every 30 to 60 seconds and expire, so a screenshot of a code cannot be reused later (SRS FR-2, NFR-2). The private signing key shall stay in a key store on the server side; apps hold only public keys, which can verify a code but not create one. During a key change, the previous key stays valid.
+  \item Each app install shall create a device key at first sign-in, and every check-in record shall be signed with it, so the server can detect forged records and one device checking in for several accounts.
+  \item The server shall raise a flag on suspicious check-ins and store them as Pending review for the tutor or instructor to decide. Records with an invalid signature shall be kept in the audit log only.
+  \item Class backup codes shall be checked only by the server, and guesses shall be rate limited per account and per address.
+  \item All traffic shall be encrypted in transit with HTTPS (SRS NFR-2).
+  \item Data cached on the phone shall be encrypted at rest, with its key, the device private key and the sign-in tokens kept in the Android Keystore or iOS Keychain (SRS NFR-2).
+  \item Attendance records are FERPA student records (SRS NFR-2). The audit log shall record attendance edits, flag decisions, role changes, exports and every access to student records. The retention period shall be set with the university.
+  \item Roster imports shall be reviewed by an administrator before they change live data, and export download links shall expire after a short time.
+\end{itemize}
+
+\subsection{Usability Requirements}
+The Smart Check-In and Attendance Platform shall provide a user-friendly, intuitive, and accessible interface for students, tutors, instructors, and administrators. The system shall simplify attendance tracking, tutoring appointments, and administrative tasks while minimizing the time and effort required by users.
+
+\begin{itemize}
+  \item \textbf{Ease of Use}: The application shall provide simple navigation and clearly labeled buttons, allowing users to complete tasks without extensive training.
+  \item \textbf{Quick Check-In}: Students shall be able to scan a QR code and complete the local check-in process in under five seconds.
+  \item \textbf{User Authentication}: Users shall be able to conveniently log in using their existing GSU credentials through Single Sign-On (SSO).
+  \item \textbf{Role-Based Dashboards}: Students, tutors, instructors, and administrators shall have personalized dashboards based on their responsibilities.
+  \item \textbf{Offline Accessibility}: Students shall be able to check in without an internet connection. Attendance records shall automatically synchronize when connectivity is restored.
+  \item \textbf{Visual Feedback}: The application shall clearly display check-in statuses, including synced, pending synchronization, pending review, confirmed, and rejected.
+  \item \textbf{Tutoring Appointments}: Students shall be able to select courses, choose available times, and request individual or group tutoring sessions.
+  \item \textbf{Dynamic QR Codes}: Tutors and instructors shall be able to display QR codes that automatically refresh every 30--60 seconds.
+  \item \textbf{Backup Check-In}: Students shall have the option to manually enter a backup code if QR code scanning is unavailable.
+  \item \textbf{Real-Time Attendance}: Tutors and instructors shall be able to view attendance rosters that update every five seconds when connected.
+  \item \textbf{Notifications and Reminders}: Users shall receive push notifications and email reminders regarding upcoming tutoring appointments and sessions.
+  \item \textbf{Administrative Usability}: Administrators shall be able to manage users, import class rosters, view attendance reports, and access audit logs through a centralized web dashboard.
+  \item \textbf{Cross-Platform Compatibility}: The mobile application shall support Android and iOS devices, while the administrative web application shall support desktop browsers.
+  \item \textbf{Accessibility}: The interface shall use readable fonts, appropriate color contrast, clear instructions, and appropriately sized interactive elements.
+  \item \textbf{Error Handling}: The application shall provide understandable error messages and instructions when a QR code is invalid, a check-in fails, or synchronization is unsuccessful.
+  \item \textbf{Consistency}: The mobile and web applications shall maintain consistent design elements, terminology, and navigation throughout the system.
+\end{itemize}
+
+% =====================================================================
+%  5. System Design
+% =====================================================================
+\section{System Design}
+
+\subsection{High-Level Design}
+The high-level design of the Tutoring Check-in System includes the following components. The technology choices are planned and may change during review.
+\begin{itemize}
+  \item \textbf{Mobile App}: Kotlin Multiplatform for Android and iOS, so the QR checks, encrypted local storage and sync queue are shared by both platforms (SRS NFR-5).
+  \item \textbf{Web App}: React, for administrators and instructors, including the class QR display for a projector.
+  \item \textbf{Business Logic}: a single backend in Rust with the Axum framework, replacing the TypeScript and Express backend named in the SRS. It will run as the API and as a background worker on AWS Lambda. Both apps will use one shared OpenAPI contract (SRS NFR-5).
+  \item \textbf{Database}: PostgreSQL on Amazon RDS with a connection pooler. JSONB columns are proposed for flexible fields, such as flag details and notification payloads (open item O3).
+  \item \textbf{File Storage}: Amazon S3 for roster uploads and report exports.
+  \item \textbf{Key Store}: a server-side key store for the private QR signing key; the service is to be confirmed.
+  \item \textbf{External Services}: GSU CampusID with Duo behind one sign-in adapter, so a change between SAML, CAS and OIDC does not affect the apps (open item O1); the university roster system if sync is possible (open item O2); Firebase Cloud Messaging; a generic email service.
+  \item \textbf{Amazon EC2}: shown on the team poster; its role is to be confirmed, since the design places the API and worker on Lambda (open item O9).
+\end{itemize}
+Four design decisions shape the rest of the system. First, a tutor's or instructor's device downloads a signed batch of QR codes covering the session window plus a buffer, so the code display keeps working offline and if the session runs over. Second, the student's phone verifies the code and saves the check-in before it contacts the server, and the server checks the record again on arrival. Third, because a phone may have been offline, the server does not reject an unusual check-in outright; it flags it for review. Fourth, every notification is written to an outbox in the same transaction as the change that caused it, so none is lost and none is sent for a change that was not saved
+
+\subsection{Detailed Design}
+
+\subsubsection{User Interface Components:}
+\begin{details}
+  \item Login Page
+  \item Dashboard for Students, Tutors, and Administrators
+  \item QR Code Scanner Page
+  \item QR Code Generation Page
+  \item Tutoring Session Details Page
+  \item Check-In Confirmation Page
+  \item Attendance Management Page
+  \item Notification Page
+\end{details}
+
+\subsubsection{Business Logic Components:}
+\begin{details}
+  \item \textbf{User Authentication and Authorization Module}: Handles GSU Single Sign-On (SSO), user authentication, session management, and role-based access control for students, tutors, instructors, and administrators
+  \item \textbf{QR Code Generation and Validation Module}: Generates unique, digitally signed QR codes for active sessions, manages automatic QR code rotation, validates scanned codes and backup codes, and applies configurable rotation settings.
+  \item \textbf{Student Check-In Module}: Processes student check-in requests, verifies session eligibility, prevents duplicate attendance records, and assigns the appropriate check-in status.
+  \item \textbf{GPS Location Verification Module}: Captures the student's location during check-in and compares it with the expected session location. Location discrepancies are flagged for manual review with an associated reason
+  \item \textbf{Session Management Module}: Handles the creation, scheduling, opening, and closing of tutoring and classroom attendance sessions. It also manages session details and assigned participants
+  \item \textbf{Tutoring Booking Module}: Processes individual and group tutoring requests, retrieves available tutors and time slots, manages session notes, and generates group invitation links
+  \item \textbf{Real-Time Attendance Tracking Module}: Processes attendance updates and provides tutors, instructors, and administrators with the latest available attendance information for authorized sessions
+  \item \textbf{Attendance Flagging and Review Module}: Identifies attendance records requiring manual verification, stores the reasons for flagged records, and processes confirmation or rejection decisions made by authorized users
+  \item \textbf{Notification Module}: Manages push notifications, email reminders, upcoming session alerts, and user notification preferences
+  \item \textbf{Offline Data Storage and Synchronization Module}: Securely stores check-in records locally when internet connectivity is unavailable and automatically synchronizes them with the server once connectivity is restored. It also prevents duplicate records during synchronization
+  \item \textbf{User and Role Management Module}: Allows administrators to manage user accounts, assign roles and permissions, and onboard students, tutors, and instructors
+  \item \textbf{Class Roster Management Module}: Handles the import, validation, and management of student enrollment information and class rosters
+  \item \textbf{Administrative Reporting Module}: Processes attendance data, generates attendance analytics, applies reporting filters, and supports exporting reports in CSV and PDF formats
+  \item \textbf{Audit Logging Module}: Records relevant system activities, administrative actions, and attendance record modifications to support accountability and administrative review
+\end{details}
+
+\subsection{Database Design}
+The database will be PostgreSQL. The schema will include the following tables. PK marks a primary key and FK a foreign key, with the table it references. Column types and indexes will be set during implementation.
+
+The database schema will include the following tables:
+\begin{itemize}
+  \item \textbf{users}: Stores each person who signs in through GSU CampusID. No password is stored.
+  \begin{columns}
+    \item user\_id (PK)
+    \item campus\_id (unique)
+    \item name
+    \item email
+    \item push\_enabled, email\_enabled (notification channel settings)
+    \item created\_at
+    \item last\_sign\_in\_at
+  \end{columns}
+  \item \textbf{user\_roles}: Stores the roles each account holds; one account may hold several (open item O4).
+  \begin{columns}
+    \item user\_id (PK, FK to users)
+    \item role (PK; student, tutor, instructor or administrator)
+  \end{columns}
+  \item \textbf{tutor\_settings}: Stores each tutor's booking settings.
+  \begin{columns}
+    \item tutor\_id (PK, FK to users)
+    \item auto\_confirm
+    \item accepts\_groups
+    \item max\_party\_size
+  \end{columns}
+  \item \textbf{tutor\_courses}: Stores the courses each tutor offers.
+  \begin{columns}
+    \item tutor\_id (PK, FK to users)
+    \item course\_id (PK, FK to courses)
+  \end{columns}
+  \item \textbf{devices}: Stores each install of the mobile app.
+  \begin{columns}
+    \item device\_id (PK)
+    \item user\_id (FK to users)
+    \item public\_key (device key)
+    \item push\_token
+    \item registered\_at
+  \end{columns}
+  \item \textbf{signing\_keys}: Stores the public half of each QR signing key. The private key is never stored here.
+  \begin{columns}
+    \item key\_id (PK)
+    \item public\_key
+    \item status (active or previous)
+    \item created\_at
+  \end{columns}
+  \item \textbf{courses}: Stores courses offered for tutoring or taught by an instructor.
+  \begin{columns}
+    \item course\_id (PK)
+    \item course\_name
+    \item instructor\_id (FK to users)
+  \end{columns}
+  \item \textbf{availability\_slots}: Stores times a tutor can be booked.
+  \begin{columns}
+    \item slot\_id (PK)
+    \item tutor\_id (FK to users)
+    \item start\_time
+    \item end\_time
+    \item status (open or booked)
+  \end{columns}
+  \item \textbf{bookings}: Stores tutoring requests; a group booking holds the whole party. At most one confirmed booking per slot.
+  \begin{columns}
+    \item booking\_id (PK)
+    \item student\_id (FK to users; the requester)
+    \item tutor\_id (FK to users; empty while a group session is Open)
+    \item course\_id (FK to courses)
+    \item slot\_id (FK to availability\_slots)
+    \item note (up to 120 characters)
+    \item booking\_type (one-on-one or group)
+    \item state (includes Open, Expired and No show)
+  \end{columns}
+  \item \textbf{party\_members}: Stores students who joined a group session.
+  \begin{columns}
+    \item booking\_id (PK, FK to bookings)
+    \item student\_id (PK, FK to users)
+    \item joined\_at
+  \end{columns}
+  \item \textbf{sessions}: Stores tutoring and class meetings.
+  \begin{columns}
+    \item session\_id (PK)
+    \item owner\_id (FK to users)
+    \item session\_type (booked, drop-in or class)
+    \item booking\_id (FK to bookings; booked sessions only)
+    \item course\_id (FK to courses; class sessions only)
+    \item subject
+    \item location
+    \item window\_start
+    \item window\_end
+    \item opened\_at
+    \item ended\_at
+    \item backup\_code (class sessions only; unique among active sessions)
+  \end{columns}
+  \item \textbf{checkins}: Stores one record per check-in, keyed by the ID the phone generated so a repeated upload matches the same record.
+  \begin{columns}
+    \item client\_id (PK)
+    \item session\_id (FK to sessions)
+    \item student\_id (FK to users)
+    \item device\_id (FK to devices)
+    \item key\_id (FK to signing\_keys)
+    \item time\_slice
+    \item method (QR or backup code)
+    \item scan\_time
+    \item received\_at
+    \item device\_signature
+    \item status (Synced, Pending review, Confirmed, Rejected or Invalid)
+    \item edited\_by (FK to users)
+    \item edited\_at
+  \end{columns}
+  \item \textbf{flags}: Stores each reason a check-in was flagged and the decision on it.
+  \begin{columns}
+    \item flag\_id (PK)
+    \item client\_id (FK to checkins)
+    \item reason
+    \item decision (confirmed or rejected)
+    \item decided\_by (FK to users)
+    \item decided\_at
+  \end{columns}
+  \item \textbf{roster\_imports}: Stores each roster upload or sync before it is applied (staging).
+  \begin{columns}
+    \item import\_id (PK)
+    \item uploaded\_by (FK to users)
+    \item source (CSV or sync)
+    \item file\_location (S3)
+    \item review\_report
+    \item applied\_at
+  \end{columns}
+  \item \textbf{roster\_entries}: Stores one student on a course roster; unmatched rows stay pending until first sign-in.
+  \begin{columns}
+    \item roster\_entry\_id (PK)
+    \item course\_id (FK to courses)
+    \item student\_identifier
+    \item user\_id (FK to users; filled at first sign-in)
+    \item status (matched or pending)
+  \end{columns}
+  \item \textbf{notification\_outbox}: Stores notifications written with the change that caused them.
+  \begin{columns}
+    \item event\_id (PK)
+    \item user\_id (FK to users)
+    \item channel (push or email)
+    \item payload
+    \item status
+    \item retry\_count
+  \end{columns}
+  \item \textbf{export\_jobs}: Stores report exports requested by administrators.
+  \begin{columns}
+    \item job\_id (PK)
+    \item requested\_by (FK to users)
+    \item filters
+    \item format (CSV or PDF)
+    \item file\_location (S3)
+    \item link\_expires\_at
+  \end{columns}
+  \item \textbf{audit\_log}: Stores who did what and when.
+  \begin{columns}
+    \item entry\_id (PK)
+    \item actor\_id (FK to users)
+    \item action
+    \item target\_type
+    \item target\_id
+    \item created\_at
+  \end{columns}
+\end{itemize}
+
+The main relationships are:
+\begin{itemize}
+  \item users to devices, availability\_slots, sessions (as owner), checkins, audit\_log: one to many.
+  \item users to user\_roles: one to many; users to tutor\_settings: one to zero or one.
+  \item users and courses through tutor\_courses: many to many.
+  \item courses to roster\_entries and to class sessions: one to many; users to courses (as instructor): one to many.
+  \item availability\_slots to bookings: one to many, with at most one confirmed booking.
+  \item bookings to party\_members: one to many; bookings to sessions: one to zero or one.
+  \item sessions to checkins: one to many; checkins to flags: one to many.
+  \item signing\_keys to checkins: one to many.
+  \item roster\_imports, notification\_outbox and export\_jobs each belong to one user.
+\end{itemize}
+
+Figure~\ref{fig:schema} shows the tables and the links between them.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[
+  row/.style={draw, rectangle, minimum width=3.4cm, text width=3.2cm,
+    minimum height=0.38cm, inner sep=1pt, outer sep=0pt, font=\scriptsize,
+    anchor=north, text height=1.5ex, text depth=0.4ex},
+  hdr/.style={row, fill=gray!20, font=\scriptsize\bfseries, align=center},
+  fk/.style={-{Stealth[length=4pt,width=3pt]}, semithick, rounded corners=1.5pt},
+]
+% ---- Column 1 ----
+\dbtable{signing_keys}{signing\_keys}{0}{0}{%
+  {key\_id \hfill PK},{public\_key},{status},{created\_at}}
+\dbtable{checkins}{checkins}{0}{-2.6}{%
+  {client\_id \hfill PK},{session\_id \hfill FK},{student\_id \hfill FK},
+  {device\_id \hfill FK},{key\_id \hfill FK},{time\_slice},{method},{scan\_time},
+  {received\_at},{device\_signature},{status},{edited\_by \hfill FK},{edited\_at}}
+\dbtable{flags}{flags}{0}{-8.6}{%
+  {flag\_id \hfill PK},{client\_id \hfill FK},{reason},{decision},
+  {decided\_by \hfill FK},{decided\_at}}
+\dbtable{party_members}{party\_members}{0}{-11.9}{%
+  {booking\_id \hfill PK, FK},{student\_id \hfill PK, FK},{joined\_at}}
+% ---- Column 2 ----
+\dbtable{devices}{devices}{4.6}{0}{%
+  {device\_id \hfill PK},{user\_id \hfill FK},{public\_key},{push\_token},{registered\_at}}
+\dbtable{sessions}{sessions}{4.6}{-3.2}{%
+  {session\_id \hfill PK},{owner\_id \hfill FK},{session\_type},{booking\_id \hfill FK},
+  {course\_id \hfill FK},{subject},{location},{window\_start},{window\_end},
+  {opened\_at},{ended\_at},{backup\_code}}
+\dbtable{bookings}{bookings}{4.6}{-8.9}{%
+  {booking\_id \hfill PK},{student\_id \hfill FK},{tutor\_id \hfill FK},
+  {course\_id \hfill FK},{slot\_id \hfill FK},{note},{booking\_type},{state}}
+% ---- Column 3 ----
+\dbtable{user_roles}{user\_roles}{9.2}{0}{%
+  {user\_id \hfill PK, FK},{role \hfill PK}}
+\dbtable{users}{users}{9.2}{-1.8}{%
+  {user\_id \hfill PK},{campus\_id},{name},{email},{push\_enabled},
+  {email\_enabled},{created\_at},{last\_sign\_in\_at}}
+\dbtable{slots}{availability\_slots}{9.2}{-8.6}{%
+  {slot\_id \hfill PK},{tutor\_id \hfill FK},{start\_time},{end\_time},{status}}
+\dbtable{courses}{courses}{9.2}{-11.2}{%
+  {course\_id \hfill PK},{course\_name},{instructor\_id \hfill FK}}
+% ---- Column 4 ----
+\dbtable{tutor_settings}{tutor\_settings}{13.8}{0}{%
+  {tutor\_id \hfill PK, FK},{auto\_confirm},{accepts\_groups},{max\_party\_size}}
+\dbtable{outbox}{notification\_outbox}{13.8}{-2.6}{%
+  {event\_id \hfill PK},{user\_id \hfill FK},{channel},{payload},{status},{retry\_count}}
+\dbtable{roster_entries}{roster\_entries}{13.8}{-8.2}{%
+  {roster\_entry\_id \hfill PK},{course\_id \hfill FK},{student\_identifier},
+  {user\_id \hfill FK},{status}}
+\dbtable{tutor_courses}{tutor\_courses}{13.8}{-11.7}{%
+  {tutor\_id \hfill PK, FK},{course\_id \hfill PK, FK}}
+% ---- Column 5 ----
+\dbtable{roster_imports}{roster\_imports}{18.4}{0}{%
+  {import\_id \hfill PK},{uploaded\_by \hfill FK},{source},{file\_location},
+  {review\_report},{applied\_at}}
+\dbtable{export_jobs}{export\_jobs}{18.4}{-3.2}{%
+  {job\_id \hfill PK},{requested\_by \hfill FK},{filters},{format},
+  {file\_location},{link\_expires\_at}}
+\dbtable{audit_log}{audit\_log}{18.4}{-6.4}{%
+  {entry\_id \hfill PK},{actor\_id \hfill FK},{action},{target\_type},
+  {target\_id},{created\_at}}
+
+% ---- Routing channels ----
+\coordinate (xa) at (2.0,0);   % column 1 to 2, links to users
+\coordinate (xb) at (2.4,0);   % column 1 to 2, other links
+\coordinate (xc) at (2.65,0);
+\coordinate (LB) at (6.75,0);  % shared line into users from the left
+\coordinate (xd) at (7.3,0);
+\coordinate (xe) at (7.05,0);
+\coordinate (RB) at (11.25,0); % shared line into users from the right
+\coordinate (xf) at (11.7,0);
+\coordinate (xg) at (16.1,0);
+\coordinate (g1) at ($(devices-5.south)!0.5!(sessions-0.north)$);
+\coordinate (g2) at ($(sessions-12.south)!0.5!(bookings-0.north)$);
+\coordinate (g3) at ($(tutor_settings-4.south)!0.5!(outbox-0.north)$);
+
+\begin{scope}[on background layer]
+% ---- Links to users.user_id from the left ----
+\foreach \s in {devices-2, sessions-2, bookings-2, bookings-3}
+  \draw[fk] (\s.east) -- (LB |- \s.east) -- (LB |- users-1.west) -- (users-1.west);
+\draw[fk] (checkins-3.east) -- (xa |- checkins-3.east) -- (xa |- g1) -- (LB |- g1)
+  -- (LB |- users-1.west) -- (users-1.west);
+\foreach \s in {checkins-12, flags-5, party_members-2}
+  \draw[fk] (\s.east) -- (xa |- \s.east) -- (xa |- g2) -- (LB |- g2)
+    -- (LB |- users-1.west) -- (users-1.west);
+% ---- Links to users.user_id from the right ----
+\foreach \s in {user_roles-1, slots-2, courses-3}
+  \draw[fk] (\s.east) -- (RB |- \s.east) -- (RB |- users-1.east) -- (users-1.east);
+\foreach \s in {tutor_settings-1, outbox-2, roster_entries-4, tutor_courses-1, audit_log-2}
+  \draw[fk] (\s.west) -- (RB |- \s.west) -- (RB |- users-1.east) -- (users-1.east);
+\draw[fk] (roster_imports-2.west) -- (xg |- roster_imports-2.west) -- (xg |- g3)
+  -- (RB |- g3) -- (RB |- users-1.east) -- (users-1.east);
+\draw[fk] (export_jobs-2.west) -- (xg |- export_jobs-2.west) -- (xg |- audit_log-2.west)
+  -- (RB |- audit_log-2.west);
+% ---- Other links ----
+\draw[fk] (checkins-5.west) -- ++(-0.35,0) |- (signing_keys-1.west);
+\draw[fk] (flags-2.west) -- ++(-0.7,0) |- (checkins-1.west);
+\draw[fk] (checkins-2.east) -- (xb |- checkins-2.east) |- (sessions-1.west);
+\draw[fk] (checkins-4.east) -- (xc |- checkins-4.east) |- (devices-1.west);
+\draw[fk] (party_members-1.east) -- (xb |- party_members-1.east) |- (bookings-1.west);
+\draw[fk] (sessions-4.east) -- ++(0.2,0) |- (bookings-1.east);
+\draw[fk] (sessions-5.east) -- (xd |- sessions-5.east) |- (courses-1.west);
+\draw[fk] (bookings-4.east) -- (xd |- bookings-4.east) |- (courses-1.west);
+\draw[fk] (bookings-5.east) -- (xe |- bookings-5.east) |- (slots-1.west);
+\draw[fk] (roster_entries-2.west) -- (xf |- roster_entries-2.west) |- (courses-1.east);
+\draw[fk] (tutor_courses-2.west) -- (xf |- tutor_courses-2.west) |- (courses-1.east);
+\end{scope}
+\end{tikzpicture}
+\caption{Database Schema of the Tutoring Check-in System. Each arrow runs from a foreign key (FK) to the primary key (PK) of the table it references.}
+\label{fig:schema}
+\end{figure}
+\end{landscape}
+
+% =====================================================================
+%  6. Implementation Plan
+% =====================================================================
+\section{Implementation Plan}
+
+\subsection{Development Environment}
+\begin{itemize}
+  \item \textbf{IDE}: Android Studio, IntelliJ IDEA, or Visual Studio Code.
+  \item \textbf{Version Control}: Git and GitHub for source code management and team collaboration.
+  \item \textbf{Database Management}: pgAdmin for PostgreSQL database management.
+  \item \textbf{Cloud Environment}: Amazon Web Services (AWS) for backend infrastructure and deployment.
+\end{itemize}
+
+\subsection{Tools and Technologies}
+\begin{itemize}
+  \item \textbf{Mobile Application}: Kotlin Multiplatform for Android and iOS development.
+  \item \textbf{Web Application}: React.js for the web interface and administrator dashboard.
+  \item \textbf{Backend}: Rust using AWS Lambda for server-side processing and business logic.
+  \item \textbf{Cloud Computing}: Amazon EC2 for cloud server hosting.
+  \item \textbf{Database}: PostgreSQL hosted on Amazon RDS for user information, attendance records, and tutoring sessions.
+  \item \textbf{File Storage}: Amazon S3 for roster uploads, CSV files, and attendance reports.
+  \item \textbf{Authentication}: GSU Single Sign-On (SSO) for university account authentication.
+  \item \textbf{QR Code Integration}: Dynamic QR code generation, scanning, and validation with codes rotating every 30--60 seconds.
+  \item \textbf{Offline Functionality}: Local data storage and automatic synchronization when an internet connection becomes available.
+  \item \textbf{Notifications}: Mobile push notifications and email services for session and booking reminders.
+\end{itemize}
+
+\subsection{Coding Standards}
+\begin{itemize}
+  \item Follow official Kotlin coding conventions for mobile application development.
+  \item Follow Rust coding conventions for backend development.
+  \item Follow the Airbnb JavaScript style guide for React development.
+  \item Use meaningful variable, function, and class names.
+  \item Write comments and documentation for all major functions and components.
+  \item Maintain modular, reusable, and consistent code.
+  \item Implement proper error handling and input validation.
+  \item Conduct code reviews and testing before merging changes into the main GitHub branch.
+  \item Follow secure coding practices to protect student information and attendance records.
+\end{itemize}
+
+% =====================================================================
+%  7. Testing Plan
+% =====================================================================
+\section{Testing Plan}
+
+\subsection{Testing Strategy}
+\begin{itemize}
+  \item \textbf{Unit Testing}: Individual functions and business logic components will be tested to ensure they produce the expected results. This includes QR code generation and validation, GPS location verification, duplicate attendance prevention, session management, attendance status assignment, and input validation.
+  \item \textbf{Integration Testing}: Interactions between the mobile application, web application, backend services, and database will be tested to ensure that information is processed and transferred correctly. Particular attention will be given to user authentication, offline check-in synchronization, real-time attendance updates, tutoring bookings, and administrative reporting.
+  \item \textbf{Performance Testing}: The system will be tested under different network conditions and levels of concurrent user activity to evaluate response times, QR code validation speed, attendance synchronization, and live roster updates. Testing will also assess the system's ability to handle multiple students checking in simultaneously.
+  \item \textbf{Security Testing}: Security mechanisms will be tested to verify that unauthorized users cannot access restricted functionality or sensitive student information. Testing will include role-based access control, expired or manipulated QR codes, unauthorized QR code reuse, GPS location discrepancies, and the secure storage and transmission of attendance records.
+  \item \textbf{Compatibility Testing}: The mobile application will be tested across supported Android and iOS devices, while the web application will be tested across supported web browsers and screen sizes. Device-specific functionality, including camera access, GPS location services, and push notifications, will also be evaluated.
+  \item \textbf{Regression Testing}: Previously tested functionality will be retested after software updates, bug fixes, and the introduction of new features to ensure that existing components continue to operate correctly.
+  \item \textbf{User Acceptance Testing (UAT)}: Representative students, tutors, instructors, and administrators will evaluate the system through realistic usage scenarios. These scenarios will include checking in, booking tutoring sessions, managing attendance sessions, reviewing flagged records, importing class rosters, and generating attendance reports. Feedback will be collected to identify usability issues and ensure that the system meets its intended requirements.
+\end{itemize}
+
+\subsection{Test Cases}
+
+\subsubsection{Test Case: Successful User Authentication}
+\begin{itemize}
+  \item \textbf{Input}: A registered user signs in using valid GSU credentials.
+  \item \textbf{Expected Output}: The user is successfully authenticated and redirected to the appropriate interface based on their assigned role.
+\end{itemize}
+
+\subsubsection{Test Case: Invalid User Authentication}
+\begin{itemize}
+  \item \textbf{Input}: A user attempts to sign in using invalid GSU credentials.
+  \item \textbf{Expected Output}: Authentication fails, an appropriate error message is displayed, and access to protected functionality is denied.
+\end{itemize}
+
+\subsubsection{Test Case: Role-Based Access Control}
+\begin{itemize}
+  \item \textbf{Input}: A student attempts to access administrative functionality.
+  \item \textbf{Expected Output}: Access is denied, and no restricted information or functionality is made available to the student.
+\end{itemize}
+
+\subsubsection{Test Case: Successful QR Code Check-In}
+\begin{itemize}
+  \item \textbf{Input}: An authenticated student scans a valid QR code for an active session while located within the expected session area.
+  \item \textbf{Expected Output}: The check-in is successfully recorded, the student receives confirmation, and the attendance roster is updated
+\end{itemize}
+
+\subsubsection{Test Case: Invalid or Expired QR Code}
+\begin{itemize}
+  \item \textbf{Input}: A student scans an expired, manipulated, or invalid QR code.
+  \item \textbf{Expected Output}: The system rejects the QR code, displays an appropriate error message, and does not create an attendance record.
+\end{itemize}
+
+\subsubsection{Test Case: Automatic QR Code Rotation}
+\begin{itemize}
+  \item \textbf{Input}: A tutor or instructor opens an attendance session with automatic QR code rotation enabled.
+  \item \textbf{Expected Output}: The system generates a valid QR code and automatically refreshes it every 30--60 seconds. Previously generated codes are rejected once their validity period expires.
+\end{itemize}
+
+\subsubsection{Test Case: Disabled QR Code Rotation}
+\begin{itemize}
+  \item \textbf{Input}: An authorized tutor, instructor, or administrator disables automatic QR code rotation through the application settings.
+  \item \textbf{Expected Output}: The selected preference is saved, and the QR code remains static for the applicable active session while other attendance verification measures remain operational.
+\end{itemize}
+
+\subsubsection{Test Case: Backup Code Check-In}
+\begin{itemize}
+  \item \textbf{Input}: A student manually enters a valid backup code for an active session.
+  \item \textbf{Expected Output}: The system validates the backup code and processes the attendance request using the applicable verification measures
+\end{itemize}
+
+\subsubsection{Test Case: GPS Location Mismatch}
+\begin{itemize}
+  \item \textbf{Input}: A student scans a valid QR code while located outside the permitted area of the attendance session.
+  \item \textbf{Expected Output}: The attendance record is marked as Pending Review, and the reason for the location discrepancy is recorded and displayed to the authorized reviewer
+\end{itemize}
+
+\subsubsection{Test Case: Flagged Attendance Confirmation}
+\begin{itemize}
+  \item \textbf{Input}: A tutor or instructor reviews a flagged attendance record and selects the confirmation option.
+  \item \textbf{Expected Output}: The attendance status changes to Confirmed, and the updated record is saved and reflected in the attendance roster.
+\end{itemize}
+
+\subsubsection{Test Case: Flagged Attendance Rejection}
+\begin{itemize}
+  \item \textbf{Input}: A tutor or instructor reviews a flagged attendance record and selects the rejection option.
+  \item \textbf{Expected Output}: The attendance status changes to Rejected, and the updated record is saved and reflected in the attendance roster.
+\end{itemize}
+
+\subsubsection{Test Case: Offline Student Check-In}
+\begin{itemize}
+  \item \textbf{Input}: An authenticated student with the required verification data scans a valid QR code while their device has no internet connection.
+  \item \textbf{Expected Output}: The check-in is validated locally, securely stored on the device, and displayed with a Pending Sync status.
+\end{itemize}
+
+\subsubsection{Test Case: Automatic Attendance Synchronization}
+\begin{itemize}
+  \item \textbf{Input}: A student with locally stored attendance records reconnects their device to the internet.
+  \item \textbf{Expected Output}: Pending attendance records are automatically submitted to the server and validated. Successfully synchronized records appear in the corresponding attendance roster without data loss or duplication.
+\end{itemize}
+
+\subsubsection{Test Case: Duplicate Attendance Prevention}
+\begin{itemize}
+  \item \textbf{Input}: A student attempts to check in multiple times for the same attendance session, including repeated synchronization requests.
+  \item \textbf{Expected Output}: The system maintains a single attendance record for the student and session, preventing duplicate attendance entries.
+\end{itemize}
+
+\subsubsection{Test Case: Individual Tutoring Booking}
+\begin{itemize}
+  \item \textbf{Input}: A student selects a course, an available tutor, a time slot, and an optional session note.
+  \item \textbf{Expected Output}: The tutoring request is successfully recorded, and the relevant session information becomes available to the student and tutor.
+\end{itemize}
+
+\subsubsection{Test Case: Group Tutoring Booking}
+\begin{itemize}
+  \item \textbf{Input}: A student requests a tutoring session with the group tutoring option enabled.
+  \item \textbf{Expected Output}: The group tutoring request is recorded, and an invitation link is generated that the student can share with other participants.
+\end{itemize}
+
+\subsubsection{Test Case: Session Creation and Closure}
+\begin{itemize}
+  \item \textbf{Input}: A tutor or instructor creates an attendance session, opens it for check-ins, and subsequently ends the session.
+  \item \textbf{Expected Output}: The system generates a valid session code while the session is active. After the session ends, new check-ins are no longer accepted, while previously captured offline records remain eligible for synchronization and validation.
+\end{itemize}
+
+\subsubsection{Test Case: Real-Time Attendance Updates}
+\begin{itemize}
+  \item \textbf{Input}: Multiple students successfully check in to an active session while a tutor or instructor monitors the attendance roster.
+  \item \textbf{Expected Output}: The attendance roster updates automatically to display the latest synchronized attendance records and their corresponding statuses.
+\end{itemize}
+
+\subsubsection{Test Case: Session Notifications}
+\begin{itemize}
+  \item \textbf{Input}: A scheduled tutoring session approaches its configured reminder time, and the relevant users have notifications enabled.
+  \item \textbf{Expected Output}: The system sends the appropriate push notification or email reminder containing relevant session information.
+\end{itemize}
+
+\subsubsection{Test Case: Administrative User and Role Management}
+\begin{itemize}
+  \item \textbf{Input}: An administrator assigns or modifies a user's role through the administrative dashboard.
+  \item \textbf{Expected Output}: The updated role is stored in the system, and the user's access permissions reflect the newly assigned role.
+\end{itemize}
+
+\subsubsection{Test Case: Class Roster Import}
+\begin{itemize}
+  \item \textbf{Input}: An administrator uploads a valid CSV file containing student enrollment information and confirms the import.
+  \item \textbf{Expected Output}: The system validates the uploaded information, displays an import preview, and saves the approved enrollment records to the appropriate class roster.
+\end{itemize}
+
+\subsubsection{Test Case: Attendance Report Generation and Export}
+\begin{itemize}
+  \item \textbf{Input}: An administrator selects attendance reporting filters and requests an export in CSV or PDF format.
+  \item \textbf{Expected Output}: The system generates a report containing attendance records that match the selected filters and exports the report in the requested format.
+\end{itemize}
+
+\subsubsection{Test Case: Audit Logging}
+\begin{itemize}
+  \item \textbf{Input}: An authorized user modifies an attendance record or performs a designated administrative action.
+  \item \textbf{Expected Output}: The system records the relevant activity in the audit log, which is available to authorized administrators for review.
+\end{itemize}
+
+\subsubsection{Test Case: Concurrent Student Check-Ins}
+\begin{itemize}
+  \item \textbf{Input}: Multiple students submit valid check-in requests for the same session simultaneously.
+  \item \textbf{Expected Output}: All eligible check-in requests are processed without lost or duplicate attendance records, and the attendance roster reflects the successfully synchronized records..
+\end{itemize}
+
+\subsubsection{Test Case: Cross-Platform Compatibility}
+\begin{itemize}
+  \item \textbf{Input}: Users perform core application functions on supported Android and iOS devices and access the web dashboard through supported browsers.
+  \item \textbf{Expected Output}: The relevant application functionality operates correctly across supported platforms, and the user interface remains accessible and usable.
+\end{itemize}
+
+\subsubsection{Test Case: First-Time User Check-In}
+\begin{itemize}
+  \item \textbf{Input}: A first-time authenticated student attempts to check in to an active session without assistance.
+  \item \textbf{Expected Output}: The student can locate the check-in functionality, scan the QR code, and understand the resulting attendance status without requiring additional instructions.
+\end{itemize}
+
+% =====================================================================
+%  8. Deployment Plan
+% =====================================================================
+\section{Deployment Plan}
+
+\subsection{Deployment Strategy}
+\begin{itemize}
+  \item The backend will be deployed on AWS. AWS Lambda will run the API and the background worker, Amazon RDS will host PostgreSQL with a connection pooler, and Amazon S3 will store roster uploads and exports. The role of Amazon EC2 is to be confirmed (open item O9).
+  \item An earlier draft proposed API Gateway, RDS Proxy, SQS, EventBridge Scheduler, a key or secret service and Amazon SES. The team simplified the cloud for the poster, and this plan follows the poster.
+  \item The mobile app will be released for Android and iOS, and the React web app will be hosted for administrators and instructors.
+  \item When the signing key changes, the previous key will stay valid, so QR batches already downloaded keep working through the change.
+  \item The deployed system will include logging, metrics, alerts, health checks and rate limiting.
+  \item Deployment details will be settled after this design is reviewed and approved, and this section will be revised as the project progresses.
+\end{itemize}
+
+\subsection{User Training}
+The Smart Check-in \& Attendance Platform will provide role-specific training resources to help students, tutors, instructors, and administrators become familiar with the system. The application will be designed to minimize the need for extensive training through an intuitive and user-friendly interface.
+
+\begin{itemize}
+  \item \textbf{Student Training}: Students will be provided with a quick-start guide explaining how to sign in using their GSU credentials, scan QR codes, enter backup codes, book individual and group tutoring sessions, and view their attendance status. The guide will also explain offline check-ins, location verification, and the meaning of different attendance statuses.
+  \item \textbf{Tutor and Instructor Training}: Tutors and instructors will be provided with instructional materials and demonstrations covering session creation, QR code generation, configurable QR code rotation, live attendance monitoring, and the confirmation or rejection of flagged attendance records.
+  \item \textbf{Administrator Training}: Administrators will be provided with detailed instructions on managing users and roles, importing and reviewing class rosters, monitoring attendance analytics, generating and exporting reports, configuring authorized system settings, and reviewing audit logs.
+  \item \textbf{User Manuals and Quick-Start Guides}: Digital documentation will provide step-by-step instructions and screenshots demonstrating the application's primary features. These resources will be organized according to user roles to ensure that users can easily locate relevant information.
+  \item \textbf{Online Help and Troubleshooting}: Online help resources and frequently asked questions will address common issues, including authentication failures, invalid QR codes, location verification discrepancies, offline synchronization, and notification settings.
+  \item \textbf{Training Sessions and Demonstrations}: Optional training sessions and demonstrations will be made available to tutors, instructors, and administrators during the initial deployment of the platform. These sessions will introduce the system's functionality and allow users to practice common workflows.
+\end{itemize}
+
+Training materials will be updated as new features are introduced, or existing functionality is modified to ensure that users have access to accurate and relevant information.
+
+% =====================================================================
+%  9. Future Enhancements
+% =====================================================================
+\section{Future Enhancements}
+\begin{itemize}
+  \item Implement mobile app support for easier access.
+  \item Add features for advanced reporting and analytics.
+\end{itemize}
+
+% =====================================================================
+%  10. Appendices
+% =====================================================================
+\section{Appendices}
+\begin{itemize}
+  \item Appendix A: Glossary of Terms
+  \item Appendix B: User Interface Mock ups
+        
+
+
+            \centering
             \includegraphics[width=0.5\linewidth]{student1.PNG}
 
         \end{figure}
