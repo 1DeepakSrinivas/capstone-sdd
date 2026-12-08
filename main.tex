@@ -18,6 +18,7 @@
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{caption}
+\usepackage{subcaption}
 \usepackage{pdflscape}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc,backgrounds}
@@ -32,6 +33,7 @@
   }%
 }
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 
 % Body text: block paragraphs with space between them, like Word's Body Text
 \setlength{\parindent}{0pt}
@@ -94,21 +96,6 @@ Date: (12/06/2026)
 \newpage 
 
 
-Note this page is for instructions and shall be deleted in final version.
-
-This template is a mock-up project for a student management system. You will need to replace the contents with your specifics relating to your team's project.
-
-The title page is important to replace instructional text in and including the parenthesis with specified content.
-
-Ensure the TOC is updated before submission of final document. Shall be in PDF format with updated TOC pages before conversion and being submitted.
-
-Be aware that TOC items are formatted as Heading2 and the support text should be `Body Text'. If you use a document created by a system other than MS Word (Sharable through MS Teams), the formatting must be manipulated to produce a similar MS Word styled document with TOC functionality. Points take off if not in this format presented in the SDD.
-
-Any directions or comments in this template shall be deleted in final version or deduction of points will be done.
-
-UML diagrams shall be readable and not small in appearances such that when zoom into, it become unreadable and pixelated.
-
-Programming tasks and test cases shall conform to the format of this document and not independently formatted or stylized with boxes and tables
 \end{titlepage}
 
 % =====================================================================
@@ -128,13 +115,13 @@ It is written for the development team, testers, course reviewers, and future ma
 
 \subsection{Scope}
 The Mobile Tutoring Check-In System records attendance at university tutoring sessions. A tutor opens a session, the system issues a signed QR code that rotates periodically, and a student scans it to check in. Unlike existing tools, a check-in succeeds with no network connection: the app verifies the code locally, queues the record on-device, and syncs it once connectivity returns, with no duplicates or lost records.
-The system has four parts: a Kotlin Multiplatform mobile app for Android and iOS [7], a React web dashboard for instructors and administrators [8], a TypeScript and Express backend API hosted on AWS [9][11], and a PostgreSQL database [10]. All users sign in through the university's SSO. Trusted operations, like QR signing, attendance acceptance, and role resolution, run only on the server, so no client can grant itself attendance or extra access.
+The system has four parts: a Kotlin Multiplatform mobile app for Android and iOS [7], a React web dashboard for instructors and administrators [8], a Rust and Axum backend API on AWS Lambda [9][11], and a PostgreSQL database [10]. All users sign in through the university's SSO. Trusted operations, like QR signing, attendance acceptance, and role resolution, run only on the server, so no client can grant itself attendance or extra access.
 In scope: role-based SSO login for students, tutors, instructors, and administrators; tutor session creation with signed, rotating QR codes; offline check-in with automatic sync; near-real-time attendance and a live roster; student scheduling with session notes; push and email reminders; an admin dashboard with analytics and CSV/PDF export; encryption in transit and at rest, handled consistently with FERPA [12].
 Out of scope: LMS and gradebook integration, payments and tutor payroll, hosting video tutoring sessions, geofencing or biometric verification, kiosk hardware, native tablet and desktop apps, and deployment for institutions other than the host university. Several of these are revisited in Section 9.
 
 \subsection{Definitions, Acronyms, and Abbreviations}
 \begin{itemize}
-  \item \textbf{Api}: Application Programming Interface. The HTTP contract through which all clients read and write system data.
+  \item \textbf{API}: Application Programming Interface. The HTTP contract through which all clients read and write system data.
   \item \textbf{Check-in window}: The period around a session's start during which a scan is accepted as attendance.
   \item \textbf{FERPA}: Family Educational Rights and Privacy Act. U.S. law governing the privacy of student education records [12].
   \item \textbf{HMAC}: Hash-based Message Authentication Code. A keyed hash proving a message came from a holder of the shared secret and was not altered [4].
@@ -156,22 +143,21 @@ Out of scope: LMS and gradebook integration, payments and tutor payroll, hosting
 \end{itemize}
 
 \subsection{References}
-\begin{itemize}
-  \item 1. Team 4, Software Requirements Specification: Mobile App Check-In System, Georgia State University, Fall 2026.
-  \item 2. IEEE Std 1016-2009, IEEE Standard for Information Technology — Systems Design — Software Design Descriptions, IEEE, 2009. standards.ieee.org/ieee/1016/4502
-  \item 3. ISO/IEC 18004:2024, QR code bar code symbology specification, 4th ed., ISO/IEC, 2024. iso.org/standard/83389.html
-  \item 4. H. Krawczyk, M. Bellare, R. Canetti, HMAC: Keyed-Hashing for Message Authentication, RFC 2104, IETF, 1997. rfc-editor.org/rfc/rfc2104
-  \item 5.  M. Jones, J. Bradley, N. Sakimura, JSON Web Token (JWT), RFC 7519, IETF, 2015. rfc-editor.org/rfc/rfc7519
-  \item 6.  D. Hardt, Ed., The OAuth 2.0 Authorization Framework, RFC 6749, IETF, 2012. rfc-editor.org/rfc/rfc6749
-  \item 7.  JetBrains, Kotlin Multiplatform Documentation. kotlinlang.org/docs/multiplatform.html
-  \item 8.  Meta Open Source, React Documentation. react.dev
-  \item 9.  OpenJS Foundation, Express Documentation. expressjs.com
-  \item 10.  PostgreSQL Global Development Group, PostgreSQL Documentation. postgresql.org/docs/current
-  \item 11.  Amazon Web Services, AWS Lambda Developer Guide. docs.aws.amazon.com/lambda
-  \item 12.  Family Educational Rights and Privacy Act, 20 U.S.C. § 1232g; 34 C.F.R. Part 99. ecfr.gov/current/title-34/part-99
-  \item 13.  OWASP Foundation, Mobile Application Security Verification Standard (MASVS). mas.owasp.org/MASVS
-  
-\end{itemize}
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.6em]
+  \item Team 4, Software Requirements Specification: Mobile App Check-In System, Georgia State University, Fall 2026.
+  \item IEEE Std 1016-2009, IEEE Standard for Information Technology -- Systems Design -- Software Design Descriptions, IEEE, 2009. \url{https://standards.ieee.org/ieee/1016/4502}
+  \item ISO/IEC 18004:2024, QR code bar code symbology specification, 4th ed., ISO/IEC, 2024. \url{https://iso.org/standard/83389.html}
+  \item H. Krawczyk, M. Bellare, R. Canetti, HMAC: Keyed-Hashing for Message Authentication, RFC 2104, IETF, 1997. \url{https://rfc-editor.org/rfc/rfc2104}
+  \item M. Jones, J. Bradley, N. Sakimura, JSON Web Token (JWT), RFC 7519, IETF, 2015. \url{https://rfc-editor.org/rfc/rfc7519}
+  \item D. Hardt, Ed., The OAuth 2.0 Authorization Framework, RFC 6749, IETF, 2012. \url{https://rfc-editor.org/rfc/rfc6749}
+  \item JetBrains, Kotlin Multiplatform Documentation. \url{https://kotlinlang.org/docs/multiplatform.html}
+  \item Meta Open Source, React Documentation. \url{https://react.dev}
+  \item Tokio Project, Axum Documentation. \url{https://docs.rs/axum}
+  \item PostgreSQL Global Development Group, PostgreSQL Documentation. \url{https://postgresql.org/docs/current}
+  \item Amazon Web Services, AWS Lambda Developer Guide. \url{https://docs.aws.amazon.com/lambda}
+  \item Family Educational Rights and Privacy Act, 20 U.S.C. \S{} 1232g; 34 C.F.R. Part 99. \url{https://ecfr.gov/current/title-34/part-99}
+  \item OWASP Foundation, Mobile Application Security Verification Standard (MASVS). \url{https://mas.owasp.org/MASVS}
+\end{enumerate}
 
 \subsection{Overview}
 This Software Design Document provides a detailed overview of the Smart Check-in \& Attendance Platform, outlining its architecture, functional and non-functional requirements, system design, implementation, testing, and deployment plans.
@@ -410,184 +396,17 @@ Four design decisions shape the rest of the system. First, a tutor's or instruct
   \item \textbf{Audit Logging Module}: Records relevant system activities, administrative actions, and attendance record modifications to support accountability and administrative review
 \end{details}
 
-\subsection{Database Design}
-The database will be PostgreSQL. The schema will include the following tables. PK marks a primary key and FK a foreign key, with the table it references. Column types and indexes will be set during implementation.
+\subsection{Database Design}\label{sec:db}
+The database will be PostgreSQL. Figure~\ref{fig:schema} shows every table with its columns, keys and links. This section describes what each table is for. Column types and indexes will be set during implementation.
 
-The database schema will include the following tables:
-\begin{itemize}
-  \item \textbf{users}: Stores each person who signs in through GSU CampusID. No password is stored.
-  \begin{columns}
-    \item user\_id (PK)
-    \item campus\_id (unique)
-    \item name
-    \item email
-    \item push\_enabled, email\_enabled (notification channel settings)
-    \item created\_at
-    \item last\_sign\_in\_at
-  \end{columns}
-  \item \textbf{user\_roles}: Stores the roles each account holds; one account may hold several (open item O4).
-  \begin{columns}
-    \item user\_id (PK, FK to users)
-    \item role (PK; student, tutor, instructor or administrator)
-  \end{columns}
-  \item \textbf{tutor\_settings}: Stores each tutor's booking settings.
-  \begin{columns}
-    \item tutor\_id (PK, FK to users)
-    \item auto\_confirm
-    \item accepts\_groups
-    \item max\_party\_size
-  \end{columns}
-  \item \textbf{tutor\_courses}: Stores the courses each tutor offers.
-  \begin{columns}
-    \item tutor\_id (PK, FK to users)
-    \item course\_id (PK, FK to courses)
-  \end{columns}
-  \item \textbf{devices}: Stores each install of the mobile app.
-  \begin{columns}
-    \item device\_id (PK)
-    \item user\_id (FK to users)
-    \item public\_key (device key)
-    \item push\_token
-    \item registered\_at
-  \end{columns}
-  \item \textbf{signing\_keys}: Stores the public half of each QR signing key. The private key is never stored here.
-  \begin{columns}
-    \item key\_id (PK)
-    \item public\_key
-    \item status (active or previous)
-    \item created\_at
-  \end{columns}
-  \item \textbf{courses}: Stores courses offered for tutoring or taught by an instructor.
-  \begin{columns}
-    \item course\_id (PK)
-    \item course\_name
-    \item instructor\_id (FK to users)
-  \end{columns}
-  \item \textbf{availability\_slots}: Stores times a tutor can be booked.
-  \begin{columns}
-    \item slot\_id (PK)
-    \item tutor\_id (FK to users)
-    \item start\_time
-    \item end\_time
-    \item status (open or booked)
-  \end{columns}
-  \item \textbf{bookings}: Stores tutoring requests; a group booking holds the whole party. At most one confirmed booking per slot.
-  \begin{columns}
-    \item booking\_id (PK)
-    \item student\_id (FK to users; the requester)
-    \item tutor\_id (FK to users; empty while a group session is Open)
-    \item course\_id (FK to courses)
-    \item slot\_id (FK to availability\_slots)
-    \item note (up to 120 characters)
-    \item booking\_type (one-on-one or group)
-    \item state (includes Open, Expired and No show)
-  \end{columns}
-  \item \textbf{party\_members}: Stores students who joined a group session.
-  \begin{columns}
-    \item booking\_id (PK, FK to bookings)
-    \item student\_id (PK, FK to users)
-    \item joined\_at
-  \end{columns}
-  \item \textbf{sessions}: Stores tutoring and class meetings.
-  \begin{columns}
-    \item session\_id (PK)
-    \item owner\_id (FK to users)
-    \item session\_type (booked, drop-in or class)
-    \item booking\_id (FK to bookings; booked sessions only)
-    \item course\_id (FK to courses; class sessions only)
-    \item subject
-    \item location
-    \item window\_start
-    \item window\_end
-    \item opened\_at
-    \item ended\_at
-    \item backup\_code (class sessions only; unique among active sessions)
-  \end{columns}
-  \item \textbf{checkins}: Stores one record per check-in, keyed by the ID the phone generated so a repeated upload matches the same record.
-  \begin{columns}
-    \item client\_id (PK)
-    \item session\_id (FK to sessions)
-    \item student\_id (FK to users)
-    \item device\_id (FK to devices)
-    \item key\_id (FK to signing\_keys)
-    \item time\_slice
-    \item method (QR or backup code)
-    \item scan\_time
-    \item received\_at
-    \item device\_signature
-    \item status (Synced, Pending review, Confirmed, Rejected or Invalid)
-    \item edited\_by (FK to users)
-    \item edited\_at
-  \end{columns}
-  \item \textbf{flags}: Stores each reason a check-in was flagged and the decision on it.
-  \begin{columns}
-    \item flag\_id (PK)
-    \item client\_id (FK to checkins)
-    \item reason
-    \item decision (confirmed or rejected)
-    \item decided\_by (FK to users)
-    \item decided\_at
-  \end{columns}
-  \item \textbf{roster\_imports}: Stores each roster upload or sync before it is applied (staging).
-  \begin{columns}
-    \item import\_id (PK)
-    \item uploaded\_by (FK to users)
-    \item source (CSV or sync)
-    \item file\_location (S3)
-    \item review\_report
-    \item applied\_at
-  \end{columns}
-  \item \textbf{roster\_entries}: Stores one student on a course roster; unmatched rows stay pending until first sign-in.
-  \begin{columns}
-    \item roster\_entry\_id (PK)
-    \item course\_id (FK to courses)
-    \item student\_identifier
-    \item user\_id (FK to users; filled at first sign-in)
-    \item status (matched or pending)
-  \end{columns}
-  \item \textbf{notification\_outbox}: Stores notifications written with the change that caused them.
-  \begin{columns}
-    \item event\_id (PK)
-    \item user\_id (FK to users)
-    \item channel (push or email)
-    \item payload
-    \item status
-    \item retry\_count
-  \end{columns}
-  \item \textbf{export\_jobs}: Stores report exports requested by administrators.
-  \begin{columns}
-    \item job\_id (PK)
-    \item requested\_by (FK to users)
-    \item filters
-    \item format (CSV or PDF)
-    \item file\_location (S3)
-    \item link\_expires\_at
-  \end{columns}
-  \item \textbf{audit\_log}: Stores who did what and when.
-  \begin{columns}
-    \item entry\_id (PK)
-    \item actor\_id (FK to users)
-    \item action
-    \item target\_type
-    \item target\_id
-    \item created\_at
-  \end{columns}
-\end{itemize}
-
-The main relationships are:
-\begin{itemize}
-  \item users to devices, availability\_slots, sessions (as owner), checkins, audit\_log: one to many.
-  \item users to user\_roles: one to many; users to tutor\_settings: one to zero or one.
-  \item users and courses through tutor\_courses: many to many.
-  \item courses to roster\_entries and to class sessions: one to many; users to courses (as instructor): one to many.
-  \item availability\_slots to bookings: one to many, with at most one confirmed booking.
-  \item bookings to party\_members: one to many; bookings to sessions: one to zero or one.
-  \item sessions to checkins: one to many; checkins to flags: one to many.
-  \item signing\_keys to checkins: one to many.
-  \item roster\_imports, notification\_outbox and export\_jobs each belong to one user.
-\end{itemize}
-
-Figure~\ref{fig:schema} shows the tables and the links between them.
+\begin{description}[style=unboxed,leftmargin=0pt,itemsep=3pt]
+  \item[Accounts and access.] \textbf{users} holds each person who signs in through GSU CampusID, along with their notification settings; no password is stored. \textbf{user\_roles} records which roles an account holds, since one person can be both a student and a tutor (open item O4). \textbf{devices} registers each install of the mobile app and its device key, so a check-in can be traced to the phone that made it.
+  \item[Tutors and courses.] \textbf{courses} lists the courses offered for tutoring or taught by an instructor. \textbf{tutor\_courses} records which courses each tutor covers, and \textbf{tutor\_settings} holds each tutor's booking preferences, such as auto-confirm and group sizes.
+  \item[Scheduling.] \textbf{availability\_slots} holds the times a tutor can be booked. \textbf{bookings} holds each tutoring request, one-on-one or group, with the student's note; a slot can have only one confirmed booking. \textbf{party\_members} lists the students who joined a group session.
+  \item[Sessions and attendance.] \textbf{sessions} holds every booked, drop-in and class meeting, including its check-in window and, for class sessions, the backup code. \textbf{signing\_keys} keeps the public half of each QR signing key so offline check-ins can be verified; the private key is never stored here. \textbf{checkins} holds one record per check-in, keyed by the ID the phone generated, so a repeated upload never creates a second record. \textbf{flags} records why a check-in was flagged and the tutor's or administrator's decision on it.
+  \item[Rosters.] \textbf{roster\_imports} stages each roster upload or sync for review before it is applied. \textbf{roster\_entries} holds one student on a course roster; an entry stays pending until that student first signs in.
+  \item[Notifications, reports and auditing.] \textbf{notification\_outbox} queues push and email notifications in the same write as the change that caused them, so none are lost. \textbf{export\_jobs} tracks report exports requested by administrators and when their download links expire. \textbf{audit\_log} records who did what and when.
+\end{description}
 
 \begin{landscape}
 \begin{figure}[p]
@@ -721,7 +540,7 @@ Figure~\ref{fig:schema} shows the tables and the links between them.
   \item \textbf{Mobile Application}: Kotlin Multiplatform for Android and iOS development.
   \item \textbf{Web Application}: React.js for the web interface and administrator dashboard.
   \item \textbf{Backend}: Rust using AWS Lambda for server-side processing and business logic.
-  \item \textbf{Cloud Computing}: Amazon EC2 for cloud server hosting.
+  \item \textbf{Cloud Computing}: AWS Lambda for the API and background worker. The role of Amazon EC2 is to be confirmed (open item O9).
   \item \textbf{Database}: PostgreSQL hosted on Amazon RDS for user information, attendance records, and tutoring sessions.
   \item \textbf{File Storage}: Amazon S3 for roster uploads, CSV files, and attendance reports.
   \item \textbf{Authentication}: GSU Single Sign-On (SSO) for university account authentication.
@@ -962,67 +781,73 @@ Training materials will be updated as new features are introduced, or existing f
 %  10. Appendices
 % =====================================================================
 \section{Appendices}
-\begin{itemize}
-  \item Appendix A: Glossary of Terms
 
-Attendance record. The server-side fact that a student was present at a session. It stores the time of the scan, not the time the server received it, and is the basis of all reporting. Once committed it is a student education record under FERPA [12].
-Check-in. The act of registering presence: the student scans the session's QR code and the app validates it. The record is created on the device and confirmed by the server afterward, which is what allows it to happen offline.
-Check-in window. The time range around a session's start during which a scan counts. It stops a student checking in hours early or long after the session ended, and is enforced by the expiry encoded in the QR code.
-Dynamic QR code. A code whose contents change during a session, rather than a printed code reused all term. A static code can be photographed once and shared; a dynamic one cannot.
-HMAC signature. A keyed hash over the QR contents, computed with a secret shared between server and app [4]. Only a holder of the key can produce a valid signature, so the app can confirm the code is genuine using nothing but the key and the code — no network call.
-Offline check-in. A check-in made with no usable connection. The app verifies the signature against its cached key, writes the record to the offline queue, and shows the student a confirmed state. The server learns of it later.
-Offline queue. The encrypted on-device store of check-ins not yet accepted by the server. Records survive app restarts and reboots and are cleared only on acknowledgment. Zero loss from this queue is a stated requirement.
-Replay attack. Gaining attendance by reusing a code captured earlier, typically a forwarded screenshot. The defense is time: every code carries an expiry and rotates while the session is open.
-Role. What a user is permitted to do. The system defines student, tutor, instructor, and administrator; only administrators hold root access. Roles are checked on the server against the user's token, never against a claim from the client.
-Rotation. Reissuing a session's QR code with a fresh expiry while the session stays open. This is what makes a screenshot worthless, with no action required from the tutor.
-Session. One scheduled tutoring appointment, defined by tutor, subject, time, and location. QR codes belong to a session and attendance records attach to it. A student may add a note on what they want to cover.
-Signing key. The server secret used to sign and verify QR codes. The app caches it ahead of time, which is what permits offline verification. Keys expire and are rotated; an app with an expired key must reach the server before it can validate new codes.
-Sync reconciliation. The server process that accepts queued offline check-ins, discards ones already committed, and commits each distinct check-in exactly once. It is why a device that syncs twice does not produce two attendance records.
-Tutee. A student receiving tutoring. Used interchangeably with student; student is preferred in user-facing text.
-Walk-in session. A session attended without an appointment. Supported insofar as a tutor can open a session and a student can scan it; dedicated walk-in queueing is not in this release.
+\subsection*{Appendix A: Glossary of Terms}
+\phantomsection\addcontentsline{toc}{subsection}{Appendix A: Glossary of Terms}
+\begin{description}[style=unboxed,leftmargin=0pt,itemsep=3pt]
+  \item[Attendance record.] The server-side fact that a student was present at a session. It stores the time of the scan, not the time the server received it, and is the basis of all reporting. Once committed it is a student education record under FERPA [12].
+  \item[Check-in.] The act of registering presence: the student scans the session's QR code and the app validates it. The record is created on the device and confirmed by the server afterward, which is what allows it to happen offline.
+  \item[Check-in window.] The time range around a session's start during which a scan counts. It stops a student checking in hours early or long after the session ended, and is enforced by the expiry encoded in the QR code.
+  \item[Dynamic QR code.] A code whose contents change during a session, rather than a printed code reused all term. A static code can be photographed once and shared; a dynamic one cannot.
+  \item[HMAC signature.] A keyed hash over the QR contents, computed with a secret shared between server and app [4]. Only a holder of the key can produce a valid signature, so the app can confirm the code is genuine using nothing but the key and the code, no network call.
+  \item[Offline check-in.] A check-in made with no usable connection. The app verifies the signature against its cached key, writes the record to the offline queue, and shows the student a confirmed state. The server learns of it later.
+  \item[Offline queue.] The encrypted on-device store of check-ins not yet accepted by the server. Records survive app restarts and reboots and are cleared only on acknowledgment. Zero loss from this queue is a stated requirement.
+  \item[Replay attack.] Gaining attendance by reusing a code captured earlier, typically a forwarded screenshot. The defense is time: every code carries an expiry and rotates while the session is open.
+  \item[Role.] What a user is permitted to do. The system defines student, tutor, instructor, and administrator; only administrators hold root access. Roles are checked on the server against the user's token, never against a claim from the client.
+  \item[Rotation.] Reissuing a session's QR code with a fresh expiry while the session stays open. This is what makes a screenshot worthless, with no action required from the tutor.
+  \item[Session.] One scheduled tutoring appointment, defined by tutor, subject, time, and location. QR codes belong to a session and attendance records attach to it. A student may add a note on what they want to cover.
+  \item[Signing key.] The server secret used to sign and verify QR codes. The app caches it ahead of time, which is what permits offline verification. Keys expire and are rotated; an app with an expired key must reach the server before it can validate new codes.
+  \item[Sync reconciliation.] The server process that accepts queued offline check-ins, discards ones already committed, and commits each distinct check-in exactly once. It is why a device that syncs twice does not produce two attendance records.
+  \item[Tutee.] A student receiving tutoring. Used interchangeably with student; student is preferred in user-facing text.
+  \item[Walk-in session.] A session attended without an appointment. Supported insofar as a tutor can open a session and a student can scan it; dedicated walk-in queueing is not in this release.
+\end{description}
 
-  \item Appendix B: User Interface Mock ups
-        
+\subsection*{Appendix B: User Interface Mock-ups}
+\phantomsection\addcontentsline{toc}{subsection}{Appendix B: User Interface Mock-ups}
+Figure~\ref{fig:mockups} shows the current UI iteration.
 
-
-            \centering
-            \includegraphics[width=0.5\linewidth]{images/student1.PNG}
-
-        \end{figure}
-Current UI iteration for the student view where students can scan the current QR code from the professor/tutor or enter a backup code 
-
-
-
+\begin{figure}[p]
+  \centering
+  \captionsetup[subfigure]{font={footnotesize,it},justification=raggedright}
+  \begin{subfigure}[t]{0.48\linewidth}
     \centering
-    \includegraphics[width=0.5\linewidth]{figures/classstudent.PNG}
+    \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/student1.PNG}
+    \caption{Current UI iteration for the student view where students can scan the current QR code from the professor/tutor or enter a backup code.}
+    \label{fig:mock-checkin}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/classstudent.PNG}
+    \caption{Current UI iteration for the booking a tutor screen where students can pick the course that they are needing help with, they can choose a specified time or select a drop-in option, write any notes with any specifics with which they need help and select if they want either a group session or a solo section.}
+    \label{fig:mock-book}
+  \end{subfigure}
 
-Current UI iteration for the booking a tutor screen where students can pick the course that they are needing help with, they can choose a specified time or select a drop-in option, write any notes with any specifics with which they need help and select if they want either a group session or a solo section
+  \vspace{10pt}
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/teacher1.PNG}
+    \caption{Current UI iteration for the default teacher view that contains the QR code for students to scan along with the class backup code and an option to end the current tutoring session.}
+    \label{fig:mock-tutor}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.48\linewidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.33\textheight,keepaspectratio]{figures/student2.PNG}
+    \caption{Current UI iteration of the roster screen only visible to the admins where they can see students that are applying to the session, ones that are confirmed for the session, and the ones that are currently synced with the server for attendance.}
+    \label{fig:mock-roster}
+  \end{subfigure}
+  \caption{Current UI mock-ups: (a) student check-in, (b) booking a tutor, (c) tutor session, (d) admin roster.}
+  \label{fig:mockups}
+\end{figure}
 
+\clearpage
+\subsection*{Appendix C: Database Schema Diagram}
+\phantomsection\addcontentsline{toc}{subsection}{Appendix C: Database Schema Diagram}
+The database schema diagram is Figure~\ref{fig:schema} in Section~\ref{sec:db}, which shows all 18 tables and the foreign-key links between them.
 
+\subsection*{Appendix D: Use of AI Tools}
+\phantomsection\addcontentsline{toc}{subsection}{Appendix D: Use of AI Tools}
+AI coding agents, including Claude Code, Cursor (now Grok Build) and ChatGPT Codex, will be used in the development of this product. Team members remain responsible for all code and design decisions, and AI-generated output will be reviewed and tested to the same standard as code written by hand before it is merged.
 
-
-\centering
-    \includegraphics[width=0.5\linewidth]{figures/teacher1.PNG}
-
-Current UI iteration for the default teacher view that contains the QR code for students to scan along with the class backup code and an option to end the current tutoring session
-
-
-
-\centering
-    \includegraphics[width=0.5\linewidth]{figures/student2.PNG}
-
-    Current UI iteration of the roster screen only visible to the admins where they can see students that are applying to the session, ones that are confirmed for the session, and the ones that are currently synced with the server for attendance
-
-
-
-
-  \item Appendix C: Database Schema Diagrams
-
-
-
-    
-This Software Design Document serves as a comprehensive guide for the development of the Student Management System, detailing every aspect from requirements to deployment and maintenance. It is intended to ensure that all stakeholders are aligned and that the development team has a clear road map to build the system.
+This Software Design Document serves as a comprehensive guide for the development of the Mobile Tutoring Check-In System, detailing every aspect from requirements to deployment and maintenance. It is intended to ensure that all stakeholders are aligned and that the development team has a clear road map to build the system.
 
 \end{document}
-
-
